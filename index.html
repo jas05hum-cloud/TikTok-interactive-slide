@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TikTok Interactive Phone Mockup</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #000;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+    .phone-container {
+      position: relative;
+      width: 375px;
+      height: 812px;
+      background: #000;
+    }
+    .phone-frame {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .screen {
+      position: absolute;
+      top: 4%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 88%;
+      height: 92%;
+      background: #000;
+      border-radius: 44px;
+      overflow: hidden;
+    }
+    .tiktok-feed {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .slide {
+      min-height: 100%;
+      background: #111;
+      color: white;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .header {
+      padding: 20px 15px 10px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+    }
+    .video-placeholder {
+      flex: 1;
+      background: #222;
+      position: relative;
+      overflow: hidden;
+    }
+    .video-placeholder::after {
+      content: "▶";
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 80px;
+      opacity: 0.4;
+    }
+    .caption {
+      padding: 15px;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+    .actions {
+      position: absolute;
+      right: 10px;
+      bottom: 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      z-index: 5;
+    }
+    .action-btn {
+      background: rgba(255,255,255,0.15);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .action-btn:hover { transform: scale(1.15); }
+    .action-btn.liked { color: #fe2c55; animation: bounce 0.6s; }
+    .count {
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    /* Swipe handling */
+    .tiktok-feed { transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+  </style>
+</head>
+<body>
+
+<div class="phone-container">
+  <img class="phone-frame" src="https://web-mobile-first.s3.eu-west-3.amazonaws.com/production/mockup_apple_iphone_16_2024_bf4cec18c7.png" alt="iPhone Frame">
+
+  <div class="screen">
+    <div class="tiktok-feed" id="feed">
+      <!-- Slide 1 -->
+      <div class="slide">
+        <div class="header">For You</div>
+        <div class="video-placeholder" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
+        <div class="caption"><strong>Hook</strong><br>A strong hook grabs attention in the first 3–5 seconds.</div>
+        <div class="actions">
+          <div class="action-btn" onclick="like(this)">❤️<div class="count">12.4K</div></div>
+          <div class="action-btn">💬<div class="count">842</div></div>
+          <div class="action-btn">↗️<div class="count">219</div></div>
+        </div>
+      </div>
+
+      <!-- Slide 2 -->
+      <div class="slide">
+        <div class="header">For You</div>
+        <div class="video-placeholder" style="background: linear-gradient(135deg, #f093fb, #f5576c);"></div>
+        <div class="caption"><strong>Visuals</strong><br>Use clean, bold visuals to keep learners engaged.</div>
+        <div class="actions">
+          <div class="action-btn" onclick="like(this)">❤️<div class="count">18.9K</div></div>
+          <div class="action-btn">💬<div class="count">1.2K</div></div>
+          <div class="action-btn">↗️<div class="count">467</div></div>
+        </div>
+      </div>
+
+      <!-- Slide 3 -->
+      <div class="slide">
+        <div class="header">For You</div>
+        <div class="video-placeholder" style="background: linear-gradient(135deg, #4facfe, #00f2fe);"></div>
+        <div class="caption"><strong>Audio</strong><br>Clear, crisp audio keeps watchers from scrolling away.</div>
+        <div class="actions">
+          <div class="action-btn" onclick="like(this)">❤️<div class="count">22.1K</div></div>
+          <div class="action-btn">💬<div class="count">998</div></div>
+          <div class="action-btn">↗️<div class="count">312</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const feed = document.getElementById('feed');
+  const slides = document.querySelectorAll('.slide');
+  let currentIndex = 0;
+  let startY = 0;
+
+  function goToSlide(index) {
+    feed.style.transform = `translateY(-${index * 100}%)`;
+    currentIndex = index;
+  }
+
+  // Touch / Mouse swipe
+  feed.addEventListener('touchstart', e => { startY = e.touches[0].clientY; });
+  feed.addEventListener('touchend', e => {
+    const endY = e.changedTouches[0].clientY;
+    const diff = startY - endY;
+    if (Math.abs(diff) > 80) {
+      if (diff > 0 && currentIndex < slides.length - 1) goToSlide(currentIndex + 1);
+      if (diff < 0 && currentIndex > 0) goToSlide(currentIndex - 1);
+    }
+  });
+
+  // Desktop arrow keys (great for testing)
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' && currentIndex < slides.length - 1) goToSlide(currentIndex + 1);
+    if (e.key === 'ArrowUp' && currentIndex > 0) goToSlide(currentIndex - 1);
+  });
+
+  // Like button animation
+  function like(btn) {
+    if (btn.classList.contains('liked')) return;
+    btn.classList.add('liked');
+    let count = btn.querySelector('.count');
+    let num = parseInt(count.textContent.replace(/[^0-9]/g, '')) + 1;
+    count.textContent = (num >= 1000 ? (num/1000).toFixed(1)+'K' : num);
+  }
+
+  // Auto-set feed height
+  feed.style.height = `${slides.length * 100}%`;
+  slides.forEach(s => s.style.height = `${100 / slides.length}%`);
+</script>
+
+</body>
+</html>
